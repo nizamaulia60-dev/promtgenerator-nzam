@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced JSON Prompt Creator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 2em 0;
+        }
+        .container {
+            background-color: #fff;
+            padding: 2.5em;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 800px;
+        }
+        h1, h2 {
+            text-align: center;
+            color: #4a4e69;
+        }
+        label, p {
+            margin-top: 1em;
+            margin-bottom: 0.5em;
+            font-weight: bold;
+        }
+        textarea, .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            box-sizing: border-box;
+            background-color: #f9f9f9;
+        }
+        textarea {
+            resize: vertical;
+            height: 120px;
+        }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1em;
+            margin-bottom: 1em;
+        }
+        .input-group > div {
+            flex: 1;
+            min-width: 250px;
+        }
+        .input-group label {
+            font-weight: normal;
+        }
+        .button-group {
+            display: flex;
+            gap: 1em;
+            margin-top: 1.5em;
+            margin-bottom: 1em;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        #createJsonBtn {
+            background-color: #5d5d81;
+        }
+        #createJsonBtn:hover {
+            background-color: #4a4e69;
+            transform: translateY(-2px);
+        }
+        #copyJsonBtn {
+            background-color: #2a9d8f;
+        }
+        #copyJsonBtn:hover {
+            background-color: #217d71;
+            transform: translateY(-2px);
+        }
+        #resetBtn {
+            background-color: #e76f51;
+        }
+        #resetBtn:hover {
+            background-color: #d1563e;
+            transform: translateY(-2px);
+        }
+        pre {
+            background-color: #e8e8e8;
+            border: 1px dashed #666;
+            padding: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-x: auto;
+            min-height: 150px;
+            font-family: 'Courier New', Courier, monospace;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Advanced JSON Prompt Creator</h1>
+        
+        <h2>Prompt Utama</h2>
+        <label for="promptInput">Masukkan prompt Anda:</label>
+        <textarea id="promptInput" placeholder="Contoh: Buatkan saya ringkasan tentang sejarah internet..."></textarea>
+        
+        <h2>Parameter Tambahan</h2>
+        <p>Atur parameter opsional untuk prompt Anda.</p>
+        <div class="input-group">
+            <div>
+                <label for="temperatureInput">Temperature (0.0 - 1.0)</label>
+                <input type="number" id="temperatureInput" step="0.1" min="0" max="1" placeholder="Contoh: 0.7">
+            </div>
+            <div>
+                <label for="maxTokensInput">Max Tokens</label>
+                <input type="number" id="maxTokensInput" min="1" placeholder="Contoh: 150">
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button id="createJsonBtn" onclick="convertToJSON()">Buat JSON</button>
+            <button id="copyJsonBtn" onclick="copyToClipboard()">Salin JSON</button>
+            <button id="resetBtn" onclick="resetForm()">Reset</button>
+        </div>
+        
+        <h2>Hasil JSON</h2>
+        <pre id="jsonOutput"></pre>
+    </div>
+
+    <script>
+        function convertToJSON() {
+            const promptText = document.getElementById('promptInput').value.trim();
+            const temperature = document.getElementById('temperatureInput').value;
+            const maxTokens = document.getElementById('maxTokensInput').value;
+            const outputElement = document.getElementById('jsonOutput');
+
+            const jsonObject = {
+                prompt: promptText
+            };
+
+            if (temperature) {
+                jsonObject.temperature = parseFloat(temperature);
+            }
+            if (maxTokens) {
+                jsonObject.max_tokens = parseInt(maxTokens, 10);
+            }
+
+            if (!promptText) {
+                outputElement.textContent = JSON.stringify({ error: "Input prompt tidak boleh kosong." }, null, 2);
+                alert("Masukkan prompt Anda terlebih dahulu.");
+                return;
+            }
+
+            outputElement.textContent = JSON.stringify(jsonObject, null, 2);
+        }
+
+        function copyToClipboard() {
+            const jsonText = document.getElementById('jsonOutput').textContent;
+            if (!jsonText || jsonText.includes("error")) {
+                alert("Tidak ada JSON untuk disalin. Buat JSON terlebih dahulu.");
+                return;
+            }
+            
+            navigator.clipboard.writeText(jsonText).then(() => {
+                alert("JSON berhasil disalin ke clipboard!");
+            }).catch(err => {
+                console.error('Gagal menyalin:', err);
+                alert("Gagal menyalin. Silakan salin secara manual.");
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('promptInput').value = '';
+            document.getElementById('temperatureInput').value = '';
+            document.getElementById('maxTokensInput').value = '';
+            document.getElementById('jsonOutput').textContent = '';
+            alert("Formulir telah direset.");
+        }
+    </script>
+</body>
+</html>
